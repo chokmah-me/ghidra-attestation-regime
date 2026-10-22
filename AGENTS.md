@@ -1,28 +1,28 @@
 # AGENTS.md — ghidra-attestation-regime
 
-## What this is
-Ghidra plugin that classifies embedded firmware functions into three attestation regimes: formally provable, statistically testable, or adversarial-input exposure.
+Ghidra plugin that classifies firmware functions into attestation regimes (Computability Filter instantiated as ICS/embedded triage). Not a backdoor detector. Not a person-hour estimator.
 
-Full agent guidance for this repo lives in `CLAUDE.md`; this file is the cross-tool summary. Read `CLAUDE.md` before substantive work.
+## Commands
 
-## Layout (top level)
-- `CITATION.cff`
-- `CLAUDE.md`
-- `LICENSE`
-- `README.md`
-- `RELEASE_NOTES.md`
-- `STATUS.md`
-- `build.gradle`
-- `data`
-- `ghidra-headless-analyze.ps1`
-- `ghidra_scripts`
+Set `JAVA_HOME` (JDK 21+) and `GHIDRA_INSTALL_DIR` (Ghidra 12.x) in the session.
+
+```powershell
+gradle test
+gradle buildExtension
+.\scripts\Install-AttestationRegimePlugin.ps1 -GhidraInstallDir $env:GHIDRA_INSTALL_DIR -PluginZip dist\AttestationRegimeClassifier-0.9.0.zip
+```
+
+`gradle test` is pure Java (no Ghidra runtime). `buildExtension` writes `dist/AttestationRegimeClassifier-0.9.0.zip`.
 
 ## Work rules
-- Work from the README first; it is the canonical description of purpose, layout, and any build or verify commands.
-- Do not change verdicts, locked data tables, or published artifacts without the user's explicit word.
-- Keep changes small and receipt-backed: name the commit or artifact a claim rests on.
 
-## Canonical docs
-- `README.md` — purpose, usage, and status.
-- `CITATION.cff` — how to cite the associated paper/record.
-- `LICENSE` — terms of use.
+- Regime 3 analysis comes before Regime 2. Adversarial input dominates.
+- Without a memory map, results default to a heuristic Cortex-M map and low confidence.
+- Regime 3b (backdoor) is a flag, not automated. Do not claim PRF-embeddability is distinguishable from CRC tables.
+
+## Pointers
+
+- `README.md` — regimes, install, headless
+- `CLAUDE.md` — pipeline, test classes, limitations
+- `STATUS.md` — v0.9.0 feature checklist
+- `data/stm32f407_memory_map.json` — example map
